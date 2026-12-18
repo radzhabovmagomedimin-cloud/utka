@@ -172,8 +172,9 @@ function save(noSync){
   document.getElementById('rec').textContent=sv.rec||0;
   document.getElementById('bt').textContent=fmtT(sv.bt||0);
   const pn=document.getElementById('pnm');if(pn)pn.textContent=sv.nm||'Игрок';
-  try{localStorage.setItem('pduck_mus1',JSON.stringify(sv));}catch(e){}
-  if(!noSync&&(sv.rec>0||sv.bt>0))syncLdr();
+try{localStorage.setItem('pduck_mus1',JSON.stringify(sv));}catch(e){}
+
+  
 }
 
 const TRACKS={
@@ -289,7 +290,8 @@ const SP={
 
 const SPC={};
 function drawSp(c,str,x,y,px,fl,al,pal){
-  const key=str+'|'+px+'|'+JSON.stringify(pal);
+const key=str+'|'+px+'|'+(pal.W||'')+(pal.H||'')+(pal.L||'');
+
   let img=SPC[key];
   if(!img){
     const rows=str.split('|'),h=rows.length,w=rows[0].length;
