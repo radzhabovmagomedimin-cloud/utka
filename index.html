@@ -543,23 +543,18 @@ function draw(){
     }
   }
 }
+  let endMsg=null;
 function end(w,m){
-  run=false;
-  stopBGM();
-  save();
-  const t=document.getElementById('ttl');
-  t.textContent=w?'ПОБЕДА! 🏆':'ИГРА ОКОНЧЕНА! 💥';
-  t.style.color=w?'#2ecc71':'#e74c3c';
-  const d=document.getElementById('dsc');
-  d.textContent=m+(df.s?' | Рекорд: '+sv.rec:'');
+  run=false;stopBGM();save();
+  endMsg={w:w,t:w?'ПОБЕДА! 🏆':'ИГРА ОКОНЧЕНА! 💥',m:m+(df.s?' | Рекорд: '+sv.rec:'')};
   const ov=document.getElementById('ov');
+  document.getElementById('ttl').textContent=endMsg.t;
+  document.getElementById('ttl').style.color=w?'#2ecc71':'#e74c3c';
+  document.getElementById('dsc').textContent=endMsg.m;
   ov.style.display='flex';
-  ov.style.zIndex='99';
-  try{
-    if(w)[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,'square',0.22,0.12),i*110));
-    else{beep(250,'sawtooth',0.25,0.12);setTimeout(()=>beep(160,'sawtooth',0.4,0.12),150);}
-  }catch(e){}
+  ov.style.zIndex='999';
 }
+
 
 function showPop(ttl,dsc,sk){
   document.getElementById('pttl').textContent=ttl;document.getElementById('pdsc').textContent=dsc;
@@ -626,7 +621,24 @@ function renderMus(){
     b.onclick=()=>{sv.tr=id;save();renderMus();startBGM(true);};mb.appendChild(b);
   });
 }
-save();genWorld();setInterval(()=>{update();draw();},16);
+save();genWorld();
+setInterval(()=>{
+  update();
+  draw();
+  if(!run&&endMsg){
+    ctx.fillStyle='rgba(0,0,0,0.75)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle=endMsg.w?'#2ecc71':'#e74c3c';ctx.font='bold 26px monospace';ctx.textAlign='center';
+    ctx.fillText(endMsg.t,W/2,H/2-30);
+    ctx.fillStyle='#fff';ctx.font='bold 14px monospace';ctx.fillText(endMsg.m,W/2,H/2+5);
+    ctx.fillStyle='#f1c40f';ctx.fillRect(W/2-90,H/2+30,180,44);
+    ctx.fillStyle='#000';ctx.font='bold 16px monospace';ctx.fillText('В МЕНЮ',W/2,H/2+58);
+  }
+},16);
+cv.addEventListener('touchstart',()=>{if(!run&&endMsg){endMsg=null;document.getElementById('ov').style.display='flex';}});
+</script>
+</body>
+</html>
+
 </script>
 </body>
 </html>
