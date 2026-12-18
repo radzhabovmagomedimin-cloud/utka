@@ -504,19 +504,24 @@ function update(){
     g.style.color='#2ecc71';
   }
 
-  if(cp.act&&ducks.some(d=>Math.hypot(d.x-cp.x,d.y-cp.y)<45)){
+    if(cp.act&&ducks.some(d=>Math.hypot(d.x-cp.x,d.y-cp.y)<45)){
     const el=(Date.now()-t0)/1000;
     if(role!=='human'&&(!sv.bt||el<sv.bt))sv.bt=el;
-    end(role!=='human',role!=='human'?`Побег за ${el.toFixed(1)}с!`:'Цель скрылась в курятнике!');return;
+    const msg=role!=='human'?`Побег за ${el.toFixed(1)}с!`:'Цель в курятнике!';
+    end(role!=='human',msg);
+    return;
   }
   for(const d of ducks)if((role==='human'||(!d.hd&&d.inv<=0))&&Math.hypot(d.x-hm.x,d.y-hm.y)<32){
-    if(role==='human'){sv.c+=7;save();end(true,'Отличная охота (+7 🪙)!');}else end(false,'Вас поймали! Яиц: '+sc);return;
+    if(role==='human'){sv.c+=7;save();end(true,'Отличная охота (+7 🪙)!');}
+    else end(false,'Вас поймали! Яиц: '+sc);
+    return;
   }
   const f=role==='human'?hm:dk;
   const vh=role==='duo'?H/2:H;
   cam.x=Math.max(0,Math.min(WW-W,f.x-W/2));cam.y=Math.max(0,Math.min(WH-vh,f.y-vh/2));
   if(role==='duo'){cam2.x=Math.max(0,Math.min(WW-W,dk2.x-W/2));cam2.y=Math.max(0,Math.min(WH-vh,dk2.y-vh/2));}
 }
+
 
 function getObsSp(o){
   if(sv.em==='sky')return o.t?SP.plane:SP.heli;
