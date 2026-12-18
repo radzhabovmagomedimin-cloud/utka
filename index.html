@@ -21,7 +21,7 @@
   var u=c.toDataURL('image/png');document.getElementById('ico').href=u;document.getElementById('aico').href=u;
 })();
 </script>
-<style>
+<style>9
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;}
 body{margin:0;overflow:hidden;background:#1b4d24;font-family:monospace;}
 canvas{display:block;image-rendering:pixelated;touch-action:none;}
@@ -663,18 +663,20 @@ function draw(){
 }
 
 function end(w,m){
-  run=false;stopBGM();save();
-  endMsg={w:w,t:w?'ПОБЕДА! 🏆':'ИГРА ОКОНЧЕНА! 💥',m:m};
-  const ov=document.getElementById('ov');
-  document.getElementById('ttl').textContent=endMsg.t;
-  document.getElementById('ttl').style.color=w?'#2ecc71':'#e74c3c';
-  document.getElementById('dsc').textContent=endMsg.m;
-  ov.style.display='flex';ov.style.zIndex='999';
+  run=false;
+  endMsg={w:w,t:w?'ПОБЕДА! 🏆':'ИГРА ОКОНЧЕНА! 💥',m:String(m||'')};
+  try{stopBGM();}catch(e){}
+  try{save();}catch(e){}
   try{
-    if(w)[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,'square',0.22,0.12),i*110));
-    else{beep(250,'sawtooth',0.25,0.12);setTimeout(()=>beep(160,'sawtooth',0.4,0.12),150);}
+    const ov=document.getElementById('ov');
+    document.getElementById('ttl').textContent=endMsg.t;
+    document.getElementById('ttl').style.color=w?'#2ecc71':'#e74c3c';
+    document.getElementById('dsc').textContent=endMsg.m;
+    ov.style.display='flex';
+    ov.style.zIndex='9999';
   }catch(e){}
 }
+
 
 function showPop(ttl,dsc,sk){
   document.getElementById('pttl').textContent=ttl;document.getElementById('pdsc').textContent=dsc;
