@@ -365,7 +365,7 @@ function botDuck(){
   }
   dk.x+=Math.cos(ba)*sp;dk.y+=Math.sin(ba)*sp;dk.mv=true;dk.fr=Math.cos(ba)>0;walls(dk,120);
 }
-function start(k){
+function start(k){endMsg=null;
   df=DIF[k];sc=0;document.getElementById('sc').textContent=0;
   document.getElementById('tgb').style.display=df.s?'none':'inline';
   document.getElementById('tg').textContent=df.e;
