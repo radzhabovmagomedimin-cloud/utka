@@ -507,7 +507,8 @@ function update(){
     if(cp.act&&ducks.some(d=>Math.hypot(d.x-cp.x,d.y-cp.y)<45)){
     const el=(Date.now()-t0)/1000;
     if(role!=='human'&&(!sv.bt||el<sv.bt))sv.bt=el;
-    const msg=role!=='human'?`Побег за ${el.toFixed(1)}с!`:'Цель в курятнике!';
+        const msg=role!=='human'?'Побег за '+el.toFixed(1)+'с!':'Цель в курятнике!';
+
     end(role!=='human',msg);
     return;
   }
