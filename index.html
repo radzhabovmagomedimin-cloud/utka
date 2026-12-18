@@ -143,7 +143,8 @@ p{font-size:11px;margin:0 0 8px;max-width:340px;color:#e0f2e9;}
   </div>
 </div>
 <script>
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d',{willReadFrequently:true,alpha:false});
+
 let W=cv.width=innerWidth,H=cv.height=innerHeight;
 onresize=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;resetJoy();};
 
@@ -288,23 +289,15 @@ const SP={
   bush:"....BBBBBBBB....|..BBLLLLLLLLBB..|.BLLLLLLLLLLLLB.|BLLLLMMLLLLMMLLB|BLLLMMMMLLMMMMLB|BMMLLLLLLLLLLMMB|BMMMMMLLLLMMMMMB|BTMMMMMMMMMMMMTB|BTTTMMMMMMMMTTTB|.BTTTTTTTTTTTTB.|..BBTTTTTTTTBB..|....BBBBBBBB...."
 };
 
-const SPC={};
 function drawSp(c,str,x,y,px,fl,al,pal){
-const key=str+'|'+px+'|'+(pal.W||'')+(pal.H||'')+(pal.L||'');
-
-  let img=SPC[key];
-  if(!img){
-    const rows=str.split('|'),h=rows.length,w=rows[0].length;
-    img=document.createElement('canvas');img.width=w*px;img.height=h*px+6;
-    const ic=img.getContext('2d');
-    ic.fillStyle='rgba(0,0,0,0.28)';ic.fillRect(4,h*px-2,w*px-8,6);
-    for(let r=0;r<h;r++)for(let col=0;col<w;col++){const colr=pal[rows[r][col]];if(colr){ic.fillStyle=colr;ic.fillRect(col*px,r*px,px,px);}}
-    SPC[key]=img;
-  }
+  const rows=str.split('|'),h=rows.length,w=rows[0].length;
   c.save();c.globalAlpha=al;c.translate(Math.round(x),Math.round(y));if(fl)c.scale(-1,1);
-  c.drawImage(img,-img.width/2,-(img.height-6)/2);
+  c.fillStyle='rgba(0,0,0,0.28)';c.fillRect((-w*px)/2+4,(h*px)/2-4,w*px-8,8);
+  const ox=(-w*px)/2,oy=(-h*px)/2;
+  for(let r=0;r<h;r++){const rw=rows[r];for(let col=0;col<w;col++){const colr=pal[rw[col]];if(colr){c.fillStyle=colr;c.fillRect(ox+col*px,oy+r*px,px,px);}}}
   c.restore();
 }
+
 
 function drawMapPrev(id,it){
   const pc=document.createElement('canvas');pc.width=84;pc.height=64;
