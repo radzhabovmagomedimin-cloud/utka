@@ -751,7 +751,17 @@ function renderMus(){
 }
 
 save();genWorld();
-function loop(){update();draw();requestAnimationFrame(loop);}
+function loop(){
+  try{update();}catch(e){}
+  try{draw();}catch(e){}
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
+
+
 requestAnimationFrame(loop);
 </script>
 </body>
