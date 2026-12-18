@@ -544,15 +544,23 @@ function draw(){
   }
 }
 function end(w,m){
-  run=false;stopBGM();save();
-  const t=document.getElementById('ttl');t.textContent=w?'ПОБЕДА! 🏆':'ИГРА ОКОНЧЕНА! 💥';t.style.color=w?'#2ecc71':'#e74c3c';
-  document.getElementById('dsc').textContent=m+(df.s?' | Рекорд: '+sv.rec:'');
-  document.getElementById('ov').style.display='flex';
+  run=false;
+  stopBGM();
+  save();
+  const t=document.getElementById('ttl');
+  t.textContent=w?'ПОБЕДА! 🏆':'ИГРА ОКОНЧЕНА! 💥';
+  t.style.color=w?'#2ecc71':'#e74c3c';
+  const d=document.getElementById('dsc');
+  d.textContent=m+(df.s?' | Рекорд: '+sv.rec:'');
+  const ov=document.getElementById('ov');
+  ov.style.display='flex';
+  ov.style.zIndex='99';
   try{
     if(w)[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,'square',0.22,0.12),i*110));
     else{beep(250,'sawtooth',0.25,0.12);setTimeout(()=>beep(160,'sawtooth',0.4,0.12),150);}
   }catch(e){}
 }
+
 function showPop(ttl,dsc,sk){
   document.getElementById('pttl').textContent=ttl;document.getElementById('pdsc').textContent=dsc;
   const pv=document.getElementById('pprev');pv.innerHTML='';
