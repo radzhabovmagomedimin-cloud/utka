@@ -21,13 +21,13 @@
   var u=c.toDataURL('image/png');document.getElementById('ico').href=u;document.getElementById('aico').href=u;
 })();
 </script>
-<style>9
+<style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;}
 body{margin:0;overflow:hidden;background:#1b4d24;font-family:monospace;}
 canvas{display:block;image-rendering:pixelated;touch-action:none;}
 #ui{position:absolute;top:10px;left:10px;right:118px;display:flex;justify-content:space-between;pointer-events:none;z-index:5;gap:6px;}
-#ui.duo{top:118px;left:auto;right:10px;width:145px;flex-direction:column;align-items:flex-end;}
-.hud{background:rgba(20,35,20,0.92);border:2px solid #f4d03f;border-radius:8px;padding:5px 8px;color:#fff;font-size:11px;font-weight:bold;}
+#ui.duo{top:10px;left:50%;right:auto;transform:translateX(-50%);width:220px;flex-direction:column;align-items:center;}
+.hud{background:rgba(20,35,20,0.92);border:2px solid #f4d03f;border-radius:8px;padding:5px 8px;color:#fff;font-size:11px;font-weight:bold;text-align:center;}
 #goal{margin-top:3px;font-size:10px;color:#f4d03f;}
 #st{margin-top:3px;font-size:10px;color:#2ecc71;display:none;}
 #inv{margin-top:3px;font-size:10px;color:#00d2d3;display:none;}
@@ -70,7 +70,7 @@ p{font-size:11px;margin:0 0 8px;max-width:340px;color:#e0f2e9;}
     <div>ЯЙЦА: <span id="sc">0</span>/<span id="tg">10</span> | 🪙 <span id="c1">0</span></div>
     <div id="goal">Цель: собери все яйца!</div>
     <div id="st">🌿 В укрытии!</div>
-    <div id="inv">👻 Невидимость: <span id="invt">7</span>с</div>
+    <div id="inv">👻 Невидимость: <span id="invt">4</span>с</div>
   </div>
   <button id="snd" onclick="mute=!mute;this.textContent=mute?'🔇':'🔊'">🔊</button>
 </div>
@@ -144,13 +144,23 @@ p{font-size:11px;margin:0 0 8px;max-width:340px;color:#e0f2e9;}
 </div>
 <script>
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d',{willReadFrequently:true,alpha:false});
-
 let W=cv.width=innerWidth,H=cv.height=innerHeight;
 onresize=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;resetJoy();};
 
 let sv={c:0,od:['classic'],ed:'classic',oh:['farmer'],eh:'farmer',om:['farm'],em:'farm',tr:'classic',rec:0,bt:0,dd:'',di:0,nm:'Игрок',uid:'u'+Math.random().toString(36).slice(2,9),lb:[]};
 try{const r=localStorage.getItem('pduck_mus1');if(r)sv=Object.assign(sv,JSON.parse(r));}catch(e){}
 function fmtT(s){return s>0?s.toFixed(1)+'с':'—';}
+function save(){
+  ['c1','c2','c3'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=sv.c;});
+  const rc=document.getElementById('rec');if(rc)rc.textContent=sv.rec||0;
+  const bt=document.getElementById('bt');if(bt)bt.textContent=fmtT(sv.bt||0);
+  const pn=document.getElementById('pnm');if(pn)pn.textContent=sv.nm||'Игрок';
+  try{localStorage.setItem('pduck_mus1',JSON.stringify(sv));}catch(e){}
+}
+window.addEventListener('pagehide',save);
+window.addEventListener('beforeunload',save);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(run){joy.act=joy2.act=false;joy.dx=joy.dy=joy2.dx=joy2.dy=0;}}});
+
 const LDR_API='https://kvdb.io';
 async function syncLdr(){
   try{
@@ -160,22 +170,13 @@ async function syncLdr(){
     const idx=arr.findIndex(x=>x.uid===sv.uid);
     const me={uid:sv.uid,n:sv.nm||'Игрок',e:sv.rec||0,t:sv.bt||0};
     if(idx>=0)arr[idx]=me;else if(me.e>0||me.t>0)arr.push(me);
-    sv.lb=arr;save(true);
+    sv.lb=arr;save();
     await fetch(LDR_API,{method:'POST',body:JSON.stringify(arr)});
   }catch(e){}
 }
 function editNick(){
   const nn=prompt('Введи свой ник для рейтинга игроков (до 14 символов):',sv.nm||'Игрок');
   if(nn&&nn.trim()){sv.nm=nn.trim().slice(0,14);save();syncLdr();if(document.getElementById('ldr').style.display==='flex')renderLdr();}
-}
-function save(noSync){
-  ['c1','c2','c3'].forEach(id=>document.getElementById(id).textContent=sv.c);
-  document.getElementById('rec').textContent=sv.rec||0;
-  document.getElementById('bt').textContent=fmtT(sv.bt||0);
-  const pn=document.getElementById('pnm');if(pn)pn.textContent=sv.nm||'Игрок';
-try{localStorage.setItem('pduck_mus1',JSON.stringify(sv));}catch(e){}
-
-  
 }
 
 const TRACKS={
@@ -192,18 +193,21 @@ const MOD={
   empd:["...BYBYBY...|...BYYYYB...|....BBBB....|...BWWWWB...|..BWWBWWWB..|OOBWWWWWWB..|OOOBWWWWB...|...BWWWWBRR.|..BWWWWWWBRR|.BWWGWWWWBRR|.BWWGGWWWBRR|..BWWWWWWBRR|...BBBBBB...|...OO..OO...","...BYBYBY...|...BYYYYB...|....BBBB....|...BWWWWB...|..BWWBWWWB..|OOBWWWWWWB..|OOOBWWWWB...|...BWWWWBRR.|..BWWWWWWBRR|.BWWGWWWWBRR|.BWWGGWWWBRR|..BWWWWWWBRR|...BBBBBB...|..OO....OO.."],
   dino:["...BVBVBV...|..BVVVVVVB..|.BVVVVVVVVB.|.BVBWWWWB...|..BWWBWWWB..|OOBWWWWWWB..|OOOBWWWWB...|...BWWWWWB..|..BWWWWWWWB.|.BWWGWWWWWWB|.BWWGGWWWWB.|..BWWWWWWB..|...BBBBBB...|...OO..OO...","...BVBVBV...|..BVVVVVVB..|.BVVVVVVVVB.|.BVBWWWWB...|..BWWBWWWB..|OOBWWWWWWB..|OOOBWWWWB...|...BWWWWWB..|..BWWWWWWWB.|.BWWGWWWWWWB|.BWWGGWWWWB.|..BWWWWWWB..|...BBBBBB...|..OO....OO.."],
   drag:["..BB....BB..|.BVVB..BVVB.|..BVVVVVVB..|..BVBWWWWB..|OOBWWWWWWB..|OOOBWWWWBRR.|..BWWWWWWBRR|.BWWGWWWWBRR|.BWWGGWWWWB.|..BWWWWWWB..|...BBBBBB...|...OO..OO...","..BB....BB..|.BVVB..BVVB.|..BVVVVVVB..|..BVBWWWWB..|OOBWWWWWWB..|OOOBWWWWBRR.|..BWWWWWWBRR|.BWWGWWWWBRR|.BWWGGWWWWB.|..BWWWWWWB..|...BBBBBB...|..OO....OO.."],
-  zomb:[".....BBBB...|....BVVVVB..|....BVBBVB..|....BVVVVB..|....BUUUUB..|...BWWWWB...|..BWWBWWWB..|OOBWWWWWWB..|OOOBWWWWB...|...BWWWWWB..|..BWWWWWWWB.|.BWWGWWWWWWB|..BWWWWWWB..|...BBBBBB...|...OO..OO...",".....BBBB...|....BVVVVB..|....BVBBVB..|....BVVVVB..|....BUUUUB..|...BWWWWB...|..BWWBWWWB..|OOBWWWWWWB..|OOOBWWWWB...|...BWWWWWB..|..BWWWWWWWB.|.BWWGWWWWWWB|..BWWWWWWB..|...BBBBBB...|...OO..OO.."],
-  chin:[".....BB.....|...BBYYBB...|..BYYYYYYB..|.BYYYYYYYYB.|...BWWWWB...|..BBWBWWBB..|OOBWWWWWWB..|OOOBWWWWB...|...BRRRRRB..|..BRRYRRYRB.|.BRRYYYYYRRB|..BRRRRRRB..|...BBBBBB...|...OO..OO...",".....BB.....|...BBYYBB...|..BYYYYYYB..|.BYYYYYYYYB.|...BWWWWB...|..BBWBWWBB..|OOBWWWWWWB..|OOOBWWWWB...|...BRRRRRB..|..BRRYRRYRB.|.BRRYYYYYRRB|..BRRRRRRB..|...BBBBBB...|...OO....OO.."],
+  zomb:["....BBBB....|...BVVVVB...|...BVBBVB...|...BVVVVB...|..BUUUUUUB..|.BBBUUUUBBB.|...BDDDDDB..|..BBDDDDDBB.|.BB.BWWWWB..|BWWBWWBWWWB.|OOBWWWWWWWWB|OOOBWWGWWWWB|.BB.BWWGGWWB|....BWWWWWB.|.....BBBBBB.|.....OO..OO.","....BBBB....|...BVVVVB...|...BVBBVB...|...BVVVVB...|..BUUUUUUB..|.BBBUUUUBBB.|...BDDDDDB..|..BBDDDDDBB.|.BB.BWWWWB..|BWWBWWBWWWB.|OOBWWWWWWWWB|OOOBWWGWWWWB|.BB.BWWGGWWB|....BWWWWWB.|.....BBBBBB.|....OO....OO"],
+  chin:[".....BB.....|...BBRRBB...|..BYYYYYYB..|.BRRYYYYRRB.|BBBBYYYYBBBB|...BWWWWB...|..BWWBBWWB..|OOBWWWWWWB..|OOOBYYYYB...|..BYYYYYYB..|.BYYRYYRYYB.|BYYYYRYYYYYB|BYYRYYRYYYYB|.BYYYYYYYYB.|..BBBBBBBB..|...OO..OO...",".....BB.....|...BBRRBB...|..BYYYYYYB..|.BRRYYYYRRB.|BBBBYYYYBBBB|...BWWWWB...|..BWWBBWWB..|OOBWWWWWWB..|OOOBYYYYB...|..BYYYYYYB..|.BYYRYYRYYB.|BYYYYRYYYYYB|BYYRYYRYYYYB|.BYYYYYYYYB.|..BBBBBBBB..|..OO....OO.."],
+  samu:["..BB....BB..|.BYYB..BYYB.|..BBRRRRBB..|.BRRRRRRRRB.|...BWWWWB...|..BWWBWWWB..|OOBWWWWWWB..|OOOBRRRRB...|..BRRYYRRRB.|.BRRYYYYRRRB|.BRRRRRRRRB.|..BBBBBBBB..|...OO..OO...","..BB....BB..|.BYYB..BYYB.|..BBRRRRBB..|.BRRRRRRRRB.|...BWWWWB...|..BWWBWWWB..|OOBWWWWWWB..|OOOBRRRRB...|..BRRYYRRRB.|.BRRYYYYRRRB|.BRRRRRRRRB.|..BBBBBBBB..|..OO....OO.."],
+  cybk:["...BBBBBB...|..BUUUUUUB..|.BUUUUUUUUB.|.BURRRRRRUB.|OOBWWWWWWB..|OOOBWWWWB...|..BUUUUUUUB.|.BUUIIIIUUUB|.BUUIUUUIUUB|..BUUUUUUUB.|...BBBBBB...|...OO..OO...","...BBBBBB...|..BUUUUUUB..|.BUUUUUUUUB.|.BURRRRRRUB.|OOBWWWWWWB..|OOOBWWWWB...|..BUUUUUUUB.|.BUUIIIIUUUB|.BUUIUUUIUUB|..BUUUUUUUB.|...BBBBBB...|..OO....OO.."],
   astd:["...BBBBBB...|..BIIIIIIB..|.BIWWWWWWIB.|.BIWWBWWWIB.|OOBWWWWWWIB.|OOOBWWWWIB..|..BIIIIIIB..|..BWWWWWWWB.|.BWUUGUUWWWB|.BWUUGUUWWWB|..BWWWWWWB..|...BBBBBB...|...OO..OO...","...BBBBBB...|..BIIIIIIB..|.BIWWWWWWIB.|.BIWWBWWWIB.|OOBWWWWWWIB.|OOOBWWWWIB..|..BIIIIIIB..|..BWWWWWWWB.|.BWUUGUUWWWB|.BWUUGUUWWWB|..BWWWWWWB..|...BBBBBB...|...OO....OO.."],
   chick:["....BBRB....|...BRRRRB...|...BWWWWB...|..BWWBWWWB..|OOBWWWWWWB..|OORBWWWWBB..|.BWWWWWWBWB.|BWWGWWWWWWWB|BWWGGWWWWWWB|.BWWWWWWWWB.|..BBBBBBBB..|...OO..OO...","....BBRB....|...BRRRRB...|...BWWWWB...|..BWWBWWWB..|OOBWWWWWWB..|OORBWWWWBB..|.BWWWWWWBWB.|BWWGWWWWWWWB|BWWGGWWWWWWB|.BWWWWWWWWB.|..BBBBBBBB..|..OO....OO.."],
   roost:["...BBRRRB...|..BRRRRRRB..|...BWWWWB...|..BWWBWWWB.B|OOBWWWWWWBBR|OORBWWWWBBRG|..BWWWWWBBRU|.BWWGWWWWBB.|.BWWGGWWWWB.|..BWWWWWWB..|...BBBBBB...|...OO..OO...","...BBRRRB...|..BRRRRRRB..|...BWWWWB...|..BWWBWWWB.B|OOBWWWWWWBBR|OORBWWWWBBRG|..BWWWWWBBRU|.BWWGWWWWBB.|.BWWGGWWWWB.|..BWWWWWWB..|...BBBBBB...|..OO....OO.."],
-  bird:[".....BB.....|....BWWB....|...BWWWWB...|..BWWBWWWB..|.OOBWWWWWB..|..BWWWWWWBB.|.BWWGWWWWBGB|.BWWGGWWWBGB|..BWWWWWWBB.|...BBBBBB...|...OO..OO...",".....BB.....|....BWWB....|...BWWWWB...|..BWWBWWWB..|.OOBWWWWWB..|..BWWWWWWBB.|.BWWGWWWWBGB|.BWWGGWWWBGB|..BWWWWWWBB.|...BBBBBB...|...OO..OO.."],
+  bird:[".....BB.....|....BWWB....|...BWWWWB...|..BWWBWWWB..|.OOBWWWWWB..|..BWWWWWWBB.|.BWWGWWWWBGB|.BWWGGWWWBGB|..BWWWWWWBB.|...BBBBBB...|...OO..OO...",".....BB.....|....BWWB....|...BWWWWB...|..BWWBWWWB..|.OOBWWWWWB..|..BWWWWWWBB.|.BWWGWWWWBGB|.BWWGGWWWBGB|..BWWWWWWBB.|...BBBBBB...|...OO....OO.."],
   sheep:["...BBBBBB...|..BWWWWWWB..|.BWWWWWWWWB.|OOBWWWWWWWWB|OOBWWBWWGWWB|.BWWWWWWGGWB|.BWWWWWWWWWB|..BWWWWWWWB.|...BBBBBBB..|...OO...OO..","...BBBBBB...|..BWWWWWWB..|.BWWWWWWWWB.|OOBWWWWWWWWB|OOBWWBWWGWWB|.BWWWWWWGGWB|.BWWWWWWWWWB|..BWWWWWWWB.|...BBBBBBB..|..OO.....OO."],
   fish:[".....BBBB...|....BOOOOB..|..BBBBBBBB.B|.BWWWWWWWWBO|BWWBWWWWWWBO|BWWWWGWWWWBO|BWWWGGWWWWBO|.BWWWWWWWWBO|..BBBBBBBB.B|....BOOOOB..|.....BBBB...",".....BBBB...|....BOOOOB..|..BBBBBBBB..|.BWWWWWWWWBB|BWWBWWWWWWBO|BWWWWGWWWWBO|BWWWGGWWWWBO|.BWWWWWWWWBB|..BBBBBBBB..|....BOOOOB..|.....BBBB..."],
   hat:["...HHHHHH...|..HHHHHHHH..|.HHHHHHHHHH.|...BSSSSB...|...SBSSBS...|...SSSSSS...|..RRRRRRRR..|.SRRRRRRRRS.|.SRDDDDDDRS.|..BDDDDDDB..|...DD..DD...|..BBB..BBB..","...HHHHHH...|..HHHHHHHH..|.HHHHHHHHHH.|...BSSSSB...|...SBSSBS...|...SSSSSS...|..RRRRRRRR..|.SRRRRRRRRS.|.SRDDDDDDRS.|..BDDDDDDB..|..DD....DD..|.BBB....BBB."],
   king:["...BYBYBY...|...BYYYYB...|...BSSSSB...|...SBSSBS...|...SSSSSS...|..RRRRRRRR..|.SRRRRRRRRS.|.SRDDDDDDRS.|..BDDDDDDB..|...DD..DD...|..BBB..BBB..","...BYBYBY...|...BYYYYB...|...BSSSSB...|...SBSSBS...|...SSSSSS...|..RRRRRRRR..|.SRRRRRRRRS.|.SRDDDDDDRS.|..BDDDDDDB..|..DD....DD..|.BBB....BBB."],
   empf:["...BYBYBY...|...BYYYYB...|...BSSSSB...|...SBSSBS...|Y..SSSSSS...|Y.RRRRRRRRR.|YSRRRRRRRRRS|YSRDDDDDDRRS|Y.BDDDDDDBR.|Y..DD..DD...|...BBB..BBB.","...BYBYBY...|...BYYYYB...|...BSSSSB...|...SBSSBS...|Y..SSSSSS...|Y.RRRRRRRRR.|YSRRRRRRRRRS|YSRDDDDDDRRS|Y.BDDDDDDBR.|Y..DD....DD.|..BBB....BBB"],
   wolf:["..BB....BB..|..BWB..BWB..|..BBBBBBBB..|..BSSSSSSB..|..SBSSSSBS..|.BSSSSSSSSB.|..RRRRRRRR..|.SRRRRRRRRS.|.SRDDDDDDRS.|..BDDDDDDB..|...DD..DD...|..BBB..BBB..","..BB....BB..|..BWB..BWB..|..BBBBBBBB..|..BSSSSSSB..|..SBSSSSBS..|.BSSSSSSSSB.|..RRRRRRRR..|.SRRRRRRRRS.|.SRDDDDDDRS.|..BDDDDDDB..|..DD....DD..|.BBB....BBB."],
+  fox:[".BB......BB.|.BSB....BSB.|.BSSSSSSSSB.|BSSSSSSSSSSB|BWBSSSSSSSWB|BWWBSSSSBWWB|.BWWBBBBWWB.|..RRRRRRRRB.|.SRRRRRRRRSB|.SRDDDDDDRSB|..BDDDDDDB..|...DD..DD...|..BBB..BBB..",".BB......BB.|.BSB....BSB.|.BSSSSSSSSB.|BSSSSSSSSSSB|BWBSSSSSSSWB|BWWBSSSSBWWB|.BWWBBBBWWB.|..RRRRRRRRB.|.SRRRRRRRRSB|.SRDDDDDDRSB|..BDDDDDDB..|..DD....DD..|.BBB....BBB."],
   bear:["..BBB..BBB..|.BSSSBBSSSB.|.BSSSSSSSSB.|..BSSSSSSB..|..SBSSSSBS..|..SSSSSSSS..|..RRRRRRRR..|.SRRRRRRRRS.|.SRDDDDDDRS.|..BDDDDDDB..|...DD..DD...|..BBB..BBB..","..BBB..BBB..|.BSSSBBSSSB.|.BSSSSSSSSB.|..BSSSSSSB..|..SBSSSSBS..|..SSSSSSSS..|..RRRRRRRR..|.SRRRRRRRRS.|.SRDDDDDDRS.|..BDDDDDDB..|..DD....DD..|.BBB....BBB."],
   horn:[".BB......BB.|.BWBHHHHBWB.|.BHHHHHHHHB.|...BSSSSB...|...SBSSBS...|...SSSSSS...|..RRRRRRRR..|.SRRRRRRRRS.|.SRDDDDDDRS.|..BDDDDDDB..|...DD..DD...|..BBB..BBB..",".BB......BB.|.BWBHHHHBWB.|.BHHHHHHHHB.|...BSSSSB...|...SBSSBS...|...SSSSSS...|..RRRRRRRR..|.SRRRRRRRRS.|.SRDDDDDDRS.|..BDDDDDDB..|..DD....DD..|.BBB....BBB."],
   helm:["...BBBBBB...|..BHHHHHHB..|.BHSSSSSSHB.|.BHSSSSSSHB.|..BHHHHHHB..|...BBBBBB...|..RRRRRRRR..|.RRRRRRRRRR.|.RRDDDDDDRR.|..BDDDDDDB..|...DD..DD...|..BBB..BBB..","...BBBBBB...|..BHHHHHHB..|.BHSSSSSSHB.|.BHSSSSSSHB.|..BHHHHHHB..|...BBBBBB...|..RRRRRRRR..|.RRRRRRRRRR.|.RRDDDDDDRR.|..BDDDDDDB..|..DD....DD..|.BBB....BBB."]
@@ -227,9 +231,11 @@ const DSK={
   fish:{n:'Золотая Рыба',p:270,m:'fish',c:{W:'#ff9f1a',G:'#f1c40f',O:'#e74c3c'}},
   cyber:{n:'Кибер-Утка',p:300,m:'duck',c:{W:'#00d2d3',G:'#5f27cd',O:'#ff9ff3'}},
   phoenix:{n:'Феникс',p:340,m:'roost',c:{W:'#ff3838',G:'#ff9f1a',O:'#fff200',R:'#ff9f1a',U:'#ff3838'}},
-  zombieduck:{n:'Зомби на утке',p:700,sec:1,m:'zomb',c:{W:'#fff',G:'#dcdde1',O:'#ff9f1a',V:'#2ecc71',U:'#00a8ff'}},
-  chinaduck:{n:'Китайская уточка',p:700,sec:1,m:'chin',c:{W:'#fff',O:'#ff9f1a',Y:'#f1c40f',R:'#e74c3c'}},
-  astroduck:{n:'Утка-космонавт',p:700,sec:1,m:'astd',c:{W:'#fff',O:'#ff9f1a',I:'#74b9ff',U:'#3498db',G:'#e74c3c'}}
+  zombieduck:{n:'Зомби на утке',p:700,sec:1,m:'zomb',c:{W:'#fff',G:'#dcdde1',O:'#ff9f1a',V:'#2ecc71',U:'#3498db',D:'#1e3799'}},
+  chinaduck:{n:'Китайская уточка',p:700,sec:1,m:'chin',c:{W:'#fff',O:'#ff9f1a',Y:'#d4ac0d',R:'#c0392b'}},
+  astroduck:{n:'Утка-космонавт',p:700,sec:1,m:'astd',c:{W:'#fff',O:'#ff9f1a',I:'#74b9ff',U:'#3498db',G:'#e74c3c'}},
+  samurai:{n:'Самурай-утка',p:750,sec:1,m:'samu',c:{W:'#fff',O:'#ff9f1a',Y:'#f1c40f',R:'#c0392b'}},
+  cyberknight:{n:'Кибер-рыцарь',p:800,sec:1,m:'cybk',c:{W:'#fff',O:'#ff9f1a',U:'#5f27cd',I:'#00d2d3',R:'#ff3838'}}
 };
 const HSK={
   farmer:{n:'Фермер',p:0,m:'hat',c:{H:'#d35400',R:'#c0392b',D:'#2980b9',S:'#ffcc99'}},
@@ -237,7 +243,7 @@ const HSK={
   kingF:{n:'Король-фермер',p:70,m:'king',c:{Y:'#f1c40f',R:'#8e44ad',D:'#2980b9',S:'#ffcc99'}},
   wolfF:{n:'Волк-фермер',p:110,m:'wolf',c:{W:'#fff',R:'#c0392b',D:'#34495e',S:'#7f8c8d'}},
   bearF:{n:'Медведь-фермер',p:140,m:'bear',c:{R:'#27ae60',D:'#1e8449',S:'#795548'}},
-  foxF:{n:'Лис-фермер',p:170,m:'wolf',c:{W:'#fff',R:'#2980b9',D:'#2c3e50',S:'#e67e22'}},
+  foxF:{n:'Лис-фермер',p:170,m:'fox',c:{W:'#fff',R:'#2980b9',D:'#2c3e50',S:'#e67e22'}},
   sheriff:{n:'Шериф',p:45,m:'hat',c:{H:'#5d4037',R:'#f1c40f',D:'#34495e',S:'#ffcc99'}},
   pirate:{n:'Пират',p:80,m:'hat',c:{H:'#1e272e',R:'#fff',D:'#c0392b',S:'#f5cd79'}},
   ninja:{n:'Ниндзя',p:120,m:'helm',c:{H:'#1e272e',R:'#2f3640',D:'#1e272e',S:'#e74c3c'}},
@@ -260,12 +266,11 @@ const MPS={
 };
 const DIF={
   easy:{e:5,hs:2.8,inc:0.05,bf:3.6,bg:2.8,bp:40},
-  med:{e:10,hs:3.3,inc:0.045,bf:4.1,bg:3.2,bp:28},
-  hard:{e:15,hs:3.9,inc:0.04,bf:4.6,bg:3.5,bp:20},
-  imp:{e:20,hs:3.9,inc:0.04,bf:5.3,bg:3.7,bp:14}
+  med:{e:10,hs:3.4,inc:0.05,bf:4.1,bg:3.2,bp:28},
+  hard:{e:15,hs:5.2,inc:0.07,bf:4.6,bg:3.5,bp:20},
+  imp:{e:20,hs:6.5,inc:0.09,bf:5.3,bg:3.7,bp:14}
 };
-
-const BP={'.':null,B:'#1e272e',Y:'#f1c40f',K:'#7f8c8d',C:'#95a5a6',Z:'#535c68',N:'#c0392b',P:'#d35400',V:'#27ae60',E:'#e67e22',A:'#74b9ff',I:'#dff9fb',U:'#3498db',F:'#ff6b81',R:'#e74c3c',W:'#fff',G:'#dcdde1',Q:'#0984e3',J:'#ff79c6'};
+const BP={'.':null,B:'#1e272e',Y:'#f1c40f',K:'#7f8c8d',C:'#95a5a6',Z:'#535c68',N:'#c0392b',P:'#d35400',V:'#27ae60',E:'#e67e22',A:'#74b9ff',I:'#dff9fb',U:'#3498db',F:'#ff6b81',R:'#e74c3c',W:'#fff',G:'#dcdde1',Q:'#0984e3',J:'#ff79c6',D:'#1e3799',S:'#ffcc99',H:'#d35400'};
 const SP={
   egg:"...BBBB...|..BWWWWB..|.BWYWWWWB.|.BWYWWWWB.|BWWWWWWWWB|BWWWWWWGWB|BWWWWWWGWB|.BWWWWGWB.|..BBBBBB..",
   gegg:"...BBBB...|..BYYYYB..|.BYWYYYYB.|.BYWYYYYB.|BYYYYYYYYB|BYYYYYYEYB|BYYYYYYEYB|.BYYYYEYB.|..BBBBBB..",
@@ -298,7 +303,6 @@ function drawSp(c,str,x,y,px,fl,al,pal){
   c.restore();
 }
 
-
 function drawMapPrev(id,it){
   const pc=document.createElement('canvas');pc.width=84;pc.height=64;
   const g=pc.getContext('2d');
@@ -321,7 +325,8 @@ function drawMapPrev(id,it){
   else if(id==='forest'){g.fillStyle='#e74c3c';g.fillRect(40,48,6,3);g.fillStyle='#fff';g.fillRect(42,51,2,3);}
   return pc;
 }
-let role='duck',df=DIF.med,run=false,previewing=false,sc=0,tk=0,t0=0,done=false,mute=false,actx=null,bgm=null,ni=0,endMsg=null;
+
+let role='duck',df=DIF.med,run=false,previewing=false,sc=0,tk=0,t0=0,done=false,mute=false,actx=null,bgm=null,ni=0,endMsg=null,roundId=0,endTime=0;
 function setRole(r){
   role=r;
   ['rd','rh','r2'].forEach(id=>document.getElementById(id).classList.remove('act'));
@@ -330,16 +335,17 @@ function setRole(r){
   resetJoy();
 }
 function beep(f,t,d,v){
-  if(mute)return;
+  if(mute||document.hidden)return;
   try{if(!actx)actx=new(AudioContext||webkitAudioContext)();if(actx.state==='suspended')actx.resume();
-  const o=actx.createOscillator(),g=actx.createGain();o.type=t||'square';o.frequency.value=f;g.gain.value=v||0.08;
-  g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch(e){}
+  const o=actx.createOscillator(),g=actx.createGain();o.type=t||'square';o.frequency.value=f;g.gain.value=v||0.07;
+  g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);
+  o.onended=()=>{try{o.disconnect();g.disconnect();}catch(e){}};o.start();o.stop(actx.currentTime+d);}catch(e){}
 }
 function stopBGM(){if(bgm){clearInterval(bgm);bgm=null;}previewing=false;}
 function startBGM(isPrev){
   stopBGM();ni=0;if(isPrev)previewing=true;
   const tr=TRACKS[sv.tr]||TRACKS.classic;
-  bgm=setInterval(()=>{if((run||previewing)&&!mute){beep(tr.m[ni],tr.t,0.15,0.045);ni=(ni+1)%tr.m.length;}},tr.sp);
+  bgm=setInterval(()=>{if((run||previewing)&&!mute&&!document.hidden){beep(tr.m[ni],tr.t,0.14,0.04);ni=(ni+1)%tr.m.length;}},tr.sp);
 }
 
 const WW=1600,WH=1600,cam={x:0,y:0},cam2={x:0,y:0};
@@ -355,9 +361,8 @@ function resetJoy(){
   joy2.bx=85;joy2.by=85;if(!joy2.act){joy2.sx=joy2.bx;joy2.sy=joy2.by;}
 }
 resetJoy();
-
 cv.ontouchstart=e=>{
-  if(!run){if(endMsg){endMsg=null;document.getElementById('ov').style.display='flex';}return;}
+  if(!run){if(endMsg&&Date.now()-endTime>500){endMsg=null;document.getElementById('ov').style.display='flex';}return;}
   for(const t of e.changedTouches){
     if(role==='duo'&&t.clientY<H/2){
       if(!joy2.act){joy2.act=true;joy2.id=t.identifier;joy2.bx=joy2.sx=t.clientX;joy2.by=joy2.sy=t.clientY;}
@@ -440,9 +445,10 @@ function botDuck(){
   dk.x+=Math.cos(ba)*sp;dk.y+=Math.sin(ba)*sp;dk.mv=true;dk.fr=Math.cos(ba)>0;walls(dk,120);
 }
 function start(k){
-  endMsg=null;df=DIF[k];sc=0;t0=Date.now();document.getElementById('sc').textContent=0;
+  endMsg=null;roundId++;df=DIF[k];sc=0;t0=Date.now();document.getElementById('sc').textContent=0;
   document.getElementById('tg').textContent=df.e;
-  hm.sp=df.hs;const g=document.getElementById('goal');
+  hm.sp=role==='duo'?Math.max(2.3,df.hs*0.75):df.hs;
+  const g=document.getElementById('goal');
   g.textContent=role==='human'?'Цель: поймай цель (+7 🪙)!':'Цель: собери все яйца!';
   g.style.color=role==='human'?'#ff7675':'#f4d03f';
   joy.act=joy2.act=false;joy.dx=joy.dy=joy2.dx=joy2.dy=0;resetJoy();genWorld();
@@ -452,8 +458,7 @@ function update(){
   if(!run)return;
   tk++;const mag=Math.hypot(joy.dx,joy.dy),mag2=Math.hypot(joy2.dx,joy2.dy);
   for(const cr of critters){cr.x+=cr.vx;cr.y+=cr.vy+Math.sin(tk*0.06+cr.ph)*0.4;if(cr.x<60||cr.x>WW-60)cr.vx*=-1;if(cr.y<60||cr.y>WH-60)cr.vy*=-1;}
-  if(dk.inv>0)dk.inv--;if
-  (dk2.inv>0)dk2.inv--;
+  if(dk.inv>0)dk.inv--;if(dk2.inv>0)dk2.inv--;
   if(role==='duck'||role==='duo'){
     if(mag>0.12){dk.mv=true;dk.x+=joy.dx*dk.sp;dk.y+=joy.dy*dk.sp;if(Math.abs(joy.dx)>0.05)dk.fr=joy.dx>0;}else dk.mv=false;
     walls(dk,45);
@@ -474,20 +479,22 @@ function update(){
   }
   dk.hd=bush.some(b=>Math.hypot(dk.x-b.x,dk.y-b.y)<b.r-4);
   dk2.hd=bush.some(b=>Math.hypot(dk2.x-b.x,dk2.y-b.y)<b.r-4);
-  document.getElementById('st').style.display=(role!=='human'&&dk.hd)?'block':'none';
+  const anyHd=role==='duo'?(dk.hd||dk2.hd):dk.hd;
+  document.getElementById('st').style.display=(role!=='human'&&anyHd)?'block':'none';
   const mi=Math.max(dk.inv,role==='duo'?dk2.inv:0);
   document.getElementById('inv').style.display=mi>0?'block':'none';
   if(mi>0)document.getElementById('invt').textContent=Math.ceil(mi/60);
 
   const ducks=role==='duo'?[dk,dk2]:[dk];
   for(let i=caps.length-1;i>=0;i--)for(const d of ducks)if(Math.hypot(d.x-caps[i].x,d.y-caps[i].y)<35){
-    caps.splice(i,1);d.inv=420;beep(700,'sine',0.15,0.1);setTimeout(()=>beep(980,'sine',0.2,0.1),80);setTimeout(spawnCap,6000);break;
+    caps.splice(i,1);d.inv=240;beep(700,'sine',0.15,0.1);
+    const rid=roundId;setTimeout(()=>{if(run&&roundId===rid)spawnCap();},6000);break;
   }
-    for(let i=eggs.length-1;i>=0;i--)for(const d of ducks)if(Math.hypot(d.x-eggs[i].x,d.y-eggs[i].y)<35){
+  for(let i=eggs.length-1;i>=0;i--)for(const d of ducks)if(Math.hypot(d.x-eggs[i].x,d.y-eggs[i].y)<35){
     const eg=eggs.splice(i,1)[0];
     sc++;
     document.getElementById('sc').textContent=sc;
-    hm.sp+=df.inc;
+    hm.sp+=(role==='duo'?df.inc*0.6:df.inc);
     if(role!=='human'){
       sv.rec=(sv.rec||0)+1;
       sv.c+=(eg.g?5:2);
@@ -503,12 +510,10 @@ function update(){
     g.textContent=role==='human'?'⚠️ БЕГИ НА ПЕРЕХВАТ!':'🏠 БЕГИ В КУРЯТНИК!';
     g.style.color='#2ecc71';
   }
-
-    if(cp.act&&ducks.some(d=>Math.hypot(d.x-cp.x,d.y-cp.y)<45)){
+  if(cp.act&&ducks.some(d=>Math.hypot(d.x-cp.x,d.y-cp.y)<45)){
     const el=(Date.now()-t0)/1000;
     if(role!=='human'&&(!sv.bt||el<sv.bt))sv.bt=el;
-        const msg=role!=='human'?'Побег за '+el.toFixed(1)+'с!':'Цель в курятнике!';
-
+    const msg=role!=='human'?'Побег за '+el.toFixed(1)+'с!':'Цель в курятнике!';
     end(role!=='human',msg);
     return;
   }
@@ -522,7 +527,6 @@ function update(){
   cam.x=Math.max(0,Math.min(WW-W,f.x-W/2));cam.y=Math.max(0,Math.min(WH-vh,f.y-vh/2));
   if(role==='duo'){cam2.x=Math.max(0,Math.min(WW-W,dk2.x-W/2));cam2.y=Math.max(0,Math.min(WH-vh,dk2.y-vh/2));}
 }
-
 
 function getObsSp(o){
   if(sv.em==='sky')return o.t?SP.plane:SP.heli;
@@ -635,7 +639,7 @@ function draw(){
     ctx.fillStyle='#f4d03f';ctx.fillRect(0,H/2-2,W,4);
   }else renderView(cam,0,H);
 
-  const mx=W-112,my=12,s=100/WW;
+  const mx=role==='duo'?(W/2-50):(W-112),my=role==='duo'?76:12,s=100/WW;
   ctx.fillStyle='rgba(20,35,20,0.85)';ctx.fillRect(mx,my,100,100);ctx.strokeStyle='#f4d03f';ctx.lineWidth=2;ctx.strokeRect(mx,my,100,100);
   ctx.fillStyle='#2ecc71';for(const b of bush)ctx.fillRect(mx+b.x*s-2,my+b.y*s-2,4,4);
   ctx.fillStyle='#95a5a6';for(const o of obs)ctx.fillRect(mx+o.x*s-2,my+o.y*s-2,4,4);
@@ -663,7 +667,7 @@ function draw(){
 }
 
 function end(w,m){
-  run=false;
+  run=false;endTime=Date.now();
   endMsg={w:w,t:w?'ПОБЕДА! 🏆':'ИГРА ОКОНЧЕНА! 💥',m:String(m||'')};
   try{stopBGM();}catch(e){}
   try{save();}catch(e){}
@@ -677,14 +681,12 @@ function end(w,m){
   }catch(e){}
 }
 
-
 function showPop(ttl,dsc,sk){
   document.getElementById('pttl').textContent=ttl;document.getElementById('pdsc').textContent=dsc;
   const pv=document.getElementById('pprev');pv.innerHTML='';
   if(sk){const pc=document.createElement('canvas');pc.width=84;pc.height=84;drawSp(pc.getContext('2d'),MOD[sk.m][0],42,42,4.5,false,1,Object.assign({},BP,sk.c));pv.appendChild(pc);}
   else pv.textContent='🎁';
   document.getElementById('pop').style.display='flex';
-  try{[523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>beep(f,'square',0.2,0.12),i*90));}catch(e){}
 }
 
 function claimDaily(){
@@ -780,12 +782,6 @@ function loop(){
   try{draw();}catch(e){}
   requestAnimationFrame(loop);
 }
-requestAnimationFrame(loop);
-</script>
-</body>
-</html>
-
-
 requestAnimationFrame(loop);
 </script>
 </body>
