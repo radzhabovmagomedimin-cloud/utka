@@ -7,7 +7,6 @@
 <link rel="manifest" href="manifest.json">
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
 <script>document.write('<scr'+'ipt src="https://unpkg.'+'com/peerjs@1.5.4/dist/peerjs.min.'+'js"></scr'+'ipt>');</script>
-
 <link id="ico" rel="icon" type="image/png">
 <link id="aico" rel="apple-touch-icon">
 <script>
@@ -100,7 +99,7 @@ p{font-size:11px;margin:0 0 8px;max-width:340px;color:#e0f2e9;}
     <button class="dbtn" style="background:#c0392b" onclick="start('hard')">СЛОЖНЫЙ<span>15 яиц</span></button>
     <button class="dbtn" style="background:#6c3483" onclick="start('imp')">НЕВОЗМОЖНО<span>20 яиц</span></button>
   </div>
-  <button class="bopen" style="background:#b31217;margin-bottom:6px" onclick="start('hc')">🔥 ХАРДКОР (БОЛЬШАЯ КАРТА • 50 ЯИЦ)</button>
+  <button class="bopen" style="background:#b31217;margin-bottom:6px" onclick="start('hc')">🔥 ХАРДКОР (ОГРОМНАЯ КАРТА • 50 ЯИЦ)</button>
   <button class="lopen" onclick="openLob()">🌐 ОНЛАЙН ЛОББИ (ИГРА С ДРУГОМ)</button>
   <button class="sopen" onclick="openShop()">🛒 МАГАЗИН СКИНОВ И КАРТ</button>
   <div class="row" style="margin:0">
@@ -305,8 +304,7 @@ const DIF={
   med:{e:10,hs:3.4,inc:0.05,bf:4.1,bg:3.2,bp:28,sz:1600},
   hard:{e:15,hs:5.2,inc:0.07,bf:4.6,bg:3.5,bp:20,sz:1600},
   imp:{e:20,hs:6.5,inc:0.09,bf:5.3,bg:3.7,bp:14,sz:1600},
-    hc:{e:50,hs:3.7,inc:0.025,bf:4.2,bg:3.2,bp:25,sz:2600}
-
+  hc:{e:50,hs:4.55,inc:0.025,bf:4.6,bg:3.5,bp:22,sz:3800}
 };
 const BP={'.':null,B:'#1e272e',Y:'#f1c40f',K:'#7f8c8d',C:'#95a5a6',Z:'#535c68',N:'#b31217',P:'#d35400',V:'#27ae60',E:'#e67e22',A:'#74b9ff',I:'#dff9fb',U:'#3498db',F:'#ff6b81',R:'#e74c3c',W:'#fff',G:'#dcdde1',Q:'#0984e3',J:'#ff79c6',D:'#1e3799',S:'#ffcc99',H:'#d35400',O:'#5d4037',X:'#e52d27'};
 const SP={
@@ -416,6 +414,7 @@ const endJ=e=>{
 };
 cv.ontouchend=cv.ontouchcancel=endJ;
 
+const PCFG={config:{iceServers:[{urls:'stun:google.com'},{urls:'stun:google.com'}]}};
 function openLob(){document.getElementById('ov').style.display='none';document.getElementById('lob').style.display='flex';renderLob();}
 function closeLob(){if(peer){try{peer.destroy();}catch(e){}peer=null;conn=null;}onl=false;isHost=false;document.getElementById('lob').style.display='none';document.getElementById('ov').style.display='flex';}
 function renderLob(){
@@ -435,7 +434,7 @@ function bindConn(c){
   conn=c;
   conn.on('open',()=>{
     conn.send({t:'hi',n:sv.nm||'Игрок',sk:sv.ed});
-    document.getElementById('lsts').textContent=isHost?('Комната '+rmCode+' • Друг подключился!'):('Подключено к комнате '+rmCode+'! Ждём старт...');
+    document.getElementById('lsts').textContent=isHost?('Комната '+rmCode+' • Друг подключился!'):('Подключено к '+rmCode+'! Ждём старт...');
     renderLob();
   });
   conn.on('data',d=>{
@@ -463,22 +462,24 @@ function bindConn(c){
   conn.on('close',()=>{if(run)end(false,'Друг отключился',true);else{document.getElementById('lsts').textContent='Друг вышел из лобби';renderLob();}});
 }
 function createRoom(){
+  if(typeof Peer==='undefined'){document.getElementById('lsts').textContent='Нет связи с сервером, обнови страницу!';return;}
   if(peer)try{peer.destroy();}catch(e){}
   isHost=true;rmCode=Math.random().toString(36).substring(2,7).toUpperCase();
   document.getElementById('lsts').textContent='Создание комнаты...';
-  peer=new Peer('utka-'+rmCode);
+  peer=new Peer('utkagame-'+rmCode,PCFG);
   peer.on('open',()=>{document.getElementById('lsts').textContent='КОД КОМНАТЫ: '+rmCode+' (Ждём друга...)';renderLob();});
   peer.on('connection',c=>bindConn(c));
-  peer.on('error',()=>{document.getElementById('lsts').textContent='Ошибка сети, попробуй ещё раз';});
+  peer.on('error',e=>{document.getElementById('lsts').textContent='Ошибка: '+(e.type||'сети')+', нажми СОЗДАТЬ снова';});
 }
 function joinRoom(){
+  if(typeof Peer==='undefined'){document.getElementById('lsts').textContent='Нет связи с сервером, обнови страницу!';return;}
   const code=(document.getElementById('jcode').value||'').trim().toUpperCase();
   if(code.length<4){document.getElementById('lsts').textContent='Введи 5-значный код комнаты!';return;}
   if(peer)try{peer.destroy();}catch(e){}
   isHost=false;rmCode=code;document.getElementById('lsts').textContent='Подключение к '+code+'...';
-  peer=new Peer();
-  peer.on('open',()=>bindConn(peer.connect('utka-'+code)));
-  peer.on('error',()=>{document.getElementById('lsts').textContent='Комната не найдена!';});
+  peer=new Peer(PCFG);
+  peer.on('open',()=>{const c=peer.connect('utkagame-'+code,{reliable:true});bindConn(c);});
+  peer.on('error',e=>{document.getElementById('lsts').textContent='Не удалось войти ('+(e.type||'проверь код')+'). Пусть друг пересоздаст!';});
 }
 function startOnline(k){
   if(!conn||!conn.open)return;
@@ -508,19 +509,19 @@ function spawnCap(){
 }
 function genWorld(){
   obs=[];bush=[];eggs=[];dec=[];critters=[];caps=[];done=false;cp.act=false;
-  const scM=WW>1600?2:1;
+  const scM=WW>2000?4:(WW>1600?2:1);
   Object.assign(dk,{x:340,y:800,pt:0,inv:0,frz:0,sv:0});
   const keys=Object.keys(DSK).filter(k=>k!==sv.ed&&!DSK[k].sec);
   Object.assign(dk2,{x:385,y:800,inv:0,frz:0,sv:0,sk:keys[Math.floor(Math.random()*keys.length)]||'crown'});
-  do{Object.assign(hm,rpos(170));}while(Math.hypot(hm.x-dk.x,hm.y-dk.y)<460);
-  do{Object.assign(cp,rpos(200));}while(Math.hypot(cp.x-dk.x,cp.y-dk.y)<420);
+  do{Object.assign(hm,rpos(170));}while(Math.hypot(hm.x-dk.x,hm.y-dk.y)<520);
+  do{Object.assign(cp,rpos(200));}while(Math.hypot(cp.x-dk.x,cp.y-dk.y)<520);
   if(sv.em==='volcano')obs.push({x:WW/2,y:WH/2,r:105,t:2});
   if(sv.em==='farm'||sv.em==='volcano'){
     const cntP=(3+Math.floor(Math.random()*2))*scM;
-    for(let i=0;i<400&&obs.filter(o=>o.t===4).length<cntP;i++){const p=rpos(170);if(clearPos(p.x,p.y,85))obs.push({x:p.x,y:p.y,r:60,t:4});}
+    for(let i=0;i<500&&obs.filter(o=>o.t===4).length<cntP;i++){const p=rpos(170);if(clearPos(p.x,p.y,85))obs.push({x:p.x,y:p.y,r:60,t:4});}
   }
-  for(let i=0;i<600&&bush.length<24*scM;i++){const p=rpos(130);if(clearPos(p.x,p.y,48))bush.push({x:p.x,y:p.y,r:42});}
-  for(let i=0;i<600&&obs.length<22*scM;i++){
+  for(let i=0;i<900&&bush.length<24*scM;i++){const p=rpos(130);if(clearPos(p.x,p.y,48))bush.push({x:p.x,y:p.y,r:42});}
+  for(let i=0;i<900&&obs.length<22*scM;i++){
     const p=rpos(140),isT=Math.floor(Math.random()*2)*2+1,rad=(sv.em==='palace'&&isT===1)?48:28;
     if(clearPos(p.x,p.y,rad+10))obs.push({x:p.x,y:p.y,r:rad,t:isT});
   }
@@ -917,4 +918,3 @@ requestAnimationFrame(loop);
 </script>
 </body>
 </html>
-
